@@ -1,96 +1,50 @@
-%%writefile README.md
-# Customer Churn Prediction using Artificial Neural Networks (ANN)
+# Customer Churn Prediction using an Artificial Neural Network
 
-An end-to-end deep learning project that predicts bank customer churn using an **Artificial Neural Network (ANN)** built with **TensorFlow/Keras**. The project features automated model training with early stopping, experiment tracking with TensorBoard, and an interactive web interface powered by **Streamlit** to facilitate live classification requests.
+Predicts whether a bank customer is likely to leave (churn). The model is a neural network built with TensorFlow/Keras, and a Streamlit app lets you enter a customer profile and get a churn probability.
 
----
+## Dataset
+`Churn_Modelling.csv` (included in this repo): 10,000 bank customers with attributes such as credit score, geography, gender, age, tenure, balance, number of products, credit-card and active-member flags, and estimated salary. The target is `Exited` (1 = churned). About 20% of customers churned.
 
-## 🚀 Project Overview
+## Approach
+1. Dropped identifier columns (`RowNumber`, `CustomerId`, `Surname`).
+2. Encoded `Gender` with a label encoder and `Geography` with one-hot encoding.
+3. Split the data 80/20 (`random_state=42`) and standardised the features.
+4. Built an ANN: `Dense(64, ReLU)` → `Dense(32, ReLU)` → `Dense(1, sigmoid)`, trained with Adam (learning rate 0.01) and binary cross-entropy.
+5. Used early stopping (patience 10, best weights restored) and TensorBoard logging to control overfitting and track training.
+6. Saved the model, encoders and scaler so the app can reuse them.
 
-Customer churn (attrition) is a major business challenge in the banking sector. Retaining existing customers is significantly more cost-effective than acquiring new ones. This repository implements a robust deep learning pipeline to identify high-risk customers, allowing business stakeholders to take proactive retention measures.
+## Results
+About **86% accuracy** on the 20% held-out set.
 
-### Key Features
-* **Advanced Preprocessing:** Handles numerical feature scaling, binary encoding, and One-Hot Encoding (OHE) for multiclass categorical variables.
-* **ANN Architecture:** A highly optimized feedforward Neural Network utilizing modern best practices (ReLU activation, Sigmoid output layer).
-* **Robust Callbacks:** Integrated `EarlyStopping` to prevent model overfitting and `TensorBoard` for real-time visualization of loss and accuracy metrics.
-* **Production Deployment:** Lightweight interactive web app built with **Streamlit** for instant customer churn predictions.
+## Run locally
+Requires Python 3.9–3.11 (TensorFlow 2.15).
 
----
-
-## 🛠️ Tech Stack & Dependencies
-
-* **Frameworks:** TensorFlow (Keras), Streamlit
-* **Data Science:** Pandas, NumPy, Scikit-Learn
-* **Serialization:** Pickle
-* **Experiment Tracking:** TensorBoard
-* **Hosting/Exposure:** Localtunnel (for local prototyping)
-
----
-
-## 📊 Dataset
-
-The model is trained on the classic **Churn Modelling Dataset** containing demographic and financial profiles of 10,000 bank customers.
-
-### Key Features Used:
-* **Demographics:** Geography, Gender, Age
-* **Financial Profile:** Credit Score, Balance, Estimated Salary
-* **Activity Metrics:** Tenure, Number of Products, Credit Card ownership (`HasCrCard`), Active membership status (`IsActiveMember`)
-* **Target Variable:** `Exited` (1 if the customer churned, 0 otherwise)
-
----
-
-## 📈 Performance & Results
-
-During training, early stopping automatically halt the epoch execution to secure the model weights with the lowest validation loss.
-* **Achieved Accuracy:** ~86%
-* **Loss Function:** Binary Crossentropy
-* **Optimizer:** Adam (Learning Rate: `0.01`)
-
----
-
-## 🔌 Quick Start & Installation
-
-### 1. Clone the Repository
 ```bash
-git clone https://github.com/your-username/customer-churn-prediction.git
-cd customer-churn-prediction
-```
-
-### 2. Install Dependencies
-```bash
+git clone https://github.com/karthikcompute/ANN-Classification-Churn.git
+cd ANN-Classification-Churn
+python -m venv venv
+venv\Scripts\activate          # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-```
-
-### 3. Run the Streamlit Web Application
-```bash
 streamlit run app.py
 ```
 
----
+## Repository structure
+| File | Purpose |
+|---|---|
+| `experiments.ipynb` | Data preprocessing, model training and evaluation |
+| `prediction.ipynb` | Predicting churn for a single customer |
+| `app.py` | Streamlit web app |
+| `model.h5` | Trained neural network |
+| `label_encoder_gender.pkl`, `onehot_encoder_geo.pkl`, `scaler.pkl` | Saved preprocessing objects |
+| `Churn_Modelling.csv` | Dataset |
 
-## 🐳 Streamlit UI Preview
+## Tech stack
+Python, TensorFlow, Keras, Scikit-learn, Pandas, NumPy, Streamlit, TensorBoard
 
-The web dashboard allows non-technical users to input customer attributes manually and get immediate results:
-* **Interactive Controls:** Sliders for `Age`, `Tenure`, and `Number of Products`; dropdowns for `Geography` and `Gender`.
-* **Real-time Inference:** Automatically scales and prepares raw inputs to match the ANN feature template, yielding a precise churn probability score.
-
----
-
-## 📁 Directory Structure
-
-```text
-├── app.py                     # Streamlit application entry point
-├── Churn_Modelling.csv        # Raw dataset source file
-├── model.h5                   # Trained serialized Keras ANN model
-├── label_encoder_gender.pkl          # Serialized Gender encoder
-├── onehot_encoder_geo.pkl         # Serialized Geography encoder
-├── scaler.pkl                 # Serialized StandardScaler template
-├── logs/                      # TensorBoard logging directory
-└── experiments.ipynb
-|__requirements.txt                # Project documentation
-```
+## Limitations and next steps
+- Only accuracy is reported. About 80% of customers do not churn, so accuracy alone looks better than it is; add a confusion matrix, precision, recall, F1 and ROC-AUC.
+- The test set is also used as the validation set for early stopping; a separate validation split would give a cleaner estimate.
+- Host the app (for example on Streamlit Community Cloud) so it can be tried without installing anything.
 
 ---
-
-## 📜 License
-Distributed under the MIT License. See `LICENSE` for more information.
+Built by [Karthik T](https://www.linkedin.com/in/karthik-t-932564369/)
